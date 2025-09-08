@@ -79,14 +79,3 @@ src
 
 - **스타일/도구**
   - ESLint 9, Prettier 3, Tailwind CSS v4
-
----
-
-### 📚 문서(위키)
-- Getting Started — 개발 환경 상세 설정
-- Development Guide — 아키텍처/레이아웃/라우팅
-- CI/CD (Vercel) — 브랜치 전략·배포 자동화
-- Coding Conventions — 코드 스타일/네이밍/커밋 규칙
-- Scripts & Tips — 유용한 스크립트/팁
-
-페이지 생성 후 실제 위키 링크로 교체해 사용하세요.
