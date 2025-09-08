@@ -1,130 +1,82 @@
-## PADO Frontend Wiki
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/0cb819ae-1209-457d-a10b-669c1aec4c34" width="260px" alt="PADO Logo">
+</p>
 
-> 스터디 통합 관리 플랫폼 ‘PADO’의 프론트엔드 위키입니다.  
-> **팀 온보딩**, **협업 규칙**, **배포 정책**, **개발 가이드**를 제공합니다.
+# 파도 Frontend Wiki
+
+> 스터디 통합 관리 플랫폼 ‘파도’의 프론트엔드 개발 위키입니다.
+> 이 문서는 팀의 원활한 협업을 위한 **개발 가이드, 협업 규칙, 배포 정책** 등 상세한 정보를 제공합니다.
 
 ---
 
-### 🚀 빠른 시작 (Quick Start)
+## 🤝 협업 규칙 (Collaboration)
 
-- **요구사항**
-  - **Node.js**: v22
-  - **pnpm**: v9.1.0 (Corepack 권장: `corepack enable`)
+### 브랜치 전략 및 배포
+- **Preview**: `feature/**`, `develop`, 모든 `Pull Request`에서 자동 배포됩니다.
+- **Production**: `main`, `release/**` 브랜치로 푸시 시 자동 배포됩니다.
+- **파이프라인**: 모든 배포는 **GitHub Actions**와 **Vercel CLI**를 통해 자동화됩니다.
 
-- **설치/실행**
-  ```bash
-  pnpm install
-  pnpm dev
+### 커밋 컨벤션
+- **형식**: `<type>(<scope>): <subject>` 형식의 [**Conventional Commits**](https://www.conventionalcommits.org/)를 따릅니다.
+- **주요 타입**:
+  - **feat**: 새로운 기능
+  - **fix**: 버그 수정
+  - **docs**: 문서 수정
+  - **design:   CSS 등 사용자 UI/UX 디자인 변경**
+  - **style**: 포맷 변경(세미콜론, 공백 등)
+  - **refactor**: 코드 리팩터링 (기능 변화 없음)
+  - **test**: 테스트 관련 작업
+  - **chore**: 유지보수, 빌드 관련
+- **스코프**: `router`, `dashboard`, `api`, `auth` 등 기능 및 도메인 단위로 작성합니다.
+- **예시**:
+  ```text
+  feat(dashboard): 랭킹 모달 기능 추가
+
+  - 랭킹 아이템 클릭 시 상세 정보를 보여주는 모달을 구현합니다.
+  - API 연동 전 스켈레톤 UI를 우선 적용합니다.
+
+  Closes #123
   ```
-
-- **접속 정보**
-  - **Local App**: http://localhost:5173
-  - **Mock API**: http://localhost:8080
-
-- **환경 변수(.env)**
-  ```bash
-  VITE_API_BASE_URL=http://localhost:8080
-  ```
-  - 실제 개발/프로덕션 API 주소는 **개별 공유** 혹은 **Vercel 환경 변수**로 관리
-
 ---
 
-### 🤝 협업 규칙 (Collaboration)
+## 🧭 개발 가이드
 
-- **브랜치 전략 · 배포**
-  - **Preview**: `feature/**`, `develop`, **모든 Pull Request**
-  - **Production**: `main`, `release/**`
-  - **파이프라인**: GitHub Actions + Vercel CLI (자동 배포)
+### 경로 별칭
 
-- **커밋 컨벤션(축약)**
-  - **형식**: `<type>(<scope>): <subject>` (+ body, footer 선택)
-  - **type**: feat, fix, docs, design, style, refactor, test, chore, build, ci, perf
-  - **scope**: router, dashboard, notice, api, auth, styles 등
-  - **예시**
-    ```text
-    feat(dashboard): 랭킹 모달 오픈 및 스켈레톤 추가
+  - 모든 `import` 경로는 루트를 의미하는 `@/` 별칭으로 시작합니다.
 
-    - 랭킹 아이템 클릭 시 모달 오픈
-    - 아바타·닉네임 표시, 빈 상태 처리
-
-    Closes #123
-    ```
-    ```text
-    fix(router): 사이드바 접힘 상태에서 active 스타일 유지
-    ```
-
----
-
-### 🧭 개발 가이드 (Development Guide)
-
-- **경로 별칭**
-  - 루트 별칭 **`@/`** 사용
     ```ts
-    import { Router } from '@/routes';
     import { Layout } from '@/components/layout';
+    import { useAuth } from '@/hooks/useAuth';
     ```
 
-- **라우팅 개요**
-  - **중앙 라우터**: `src/routes/Router.tsx`
-  - **경로 상수**: `src/constants/routes.ts`
-  - **페이지 파일**: `src/pages/*` — 도메인별 **캡슐화**
+### 코드 구조
 
-- **레이아웃 사용**
-  - 공통 레이아웃(**헤더·사이드바**) 기반
-    ```tsx
-    // Layout 타입 예시
-    <Layout layoutType="header-sidebar" />
-    ```
+  - **캡슐화**: 페이지(또는 특정 도메인)에서만 사용하는 컴포넌트, 훅, 타입은 **해당 페이지 폴더 내에** 위치시킵니다. 공용으로 필요할 때만 외부로 분리합니다.
+  - **배럴 파일**: 각 폴더의 `index.ts`는 **모듈을 외부에 공개(export)하는 용도로만** 사용합니다.
 
-- **스타일 가이드**
-  - **Tailwind CSS v4** 사용
-  - 테마/팔레트: `src/styles/theme.css`
-  - 상태/반응형: **Tailwind 유틸** 우선
+### 라우팅
 
-- **Mock API**
-  - `json-server` 사용, `pnpm dev` 실행 시 함께 동작
-  - 기본 주소: `http://localhost:8080` (환경 변수 **`VITE_API_BASE_URL`** 주입)
+  - **중앙 관리**: 모든 라우팅 규칙은 `src/routes/Router.tsx`에서 중앙 관리합니다.
+  - **경로 상수**: URL 경로는 `src/constants/routes.ts`에 상수로 정의하여 사용합니다.
 
-- **추가 권장**
-  - 폴더별 **`index.ts`는 배럴(export 집결) 용도만** 사용
-  - 페이지 전용 컴포넌트/훅/타입은 **해당 페이지 폴더 내부**에 위치(캡슐화)
+### 스타일링
+
+  - **Tailwind CSS**: 모든 스타일은 Tailwind CSS 유틸리티 클래스를 우선적으로 사용합니다.
+  - **전역 테마**: 공통 색상, 폰트 등은 `src/styles/theme.css`에서 CSS 변수로 관리합니다.
+
+### Mock API
+
+  - `pnpm dev` 실행 시 `json-server` 기반의 Mock API가 자동으로 함께 실행됩니다.
+  - **기본 주소**: `http://localhost:8080` (이 주소는 `.env`의 `VITE_API_BASE_URL`을 통해 주입됩니다.)
 
 ---
 
-### 📂 프로젝트 구조 (요약)
+## 🔧 스크립트
 
-```text
-src
-├── api/        # Axios·요청 유틸
-├── assets/     # 이미지·폰트·SVG
-├── components/ # 공용·레이아웃 컴포넌트
-├── constants/  # 상수(경로/설정)
-├── contexts/   # React Context
-├── stores/     # Zustand 전역 상태
-├── hooks/      # 커스텀 훅
-├── pages/      # 페이지(도메인별 캡슐화)
-├── routes/     # 라우팅 설정/경로 상수
-├── styles/     # 전역 스타일·테마
-├── types/      # 공통 타입
-├── utils/      # 순수 유틸 함수
-└── App.tsx
-```
-
-- 페이지 전용 컴포넌트/훅/타입은 **해당 페이지 폴더에 캡슐화**
-- 폴더별 **`index.ts`는 배럴(Export 집결) 용도만 사용**
-
----
-
-### 🔧 스크립트 & 팁 (Scripts & Tips)
-
-- **주요 스크립트**
-  - `pnpm dev`: **앱 + Mock API 동시 실행**
-  - `pnpm dev:app`: **앱 개발 서버**
-  - `pnpm dev:mock`: **Mock API 서버**
-  - `pnpm build`: **프로덕션 빌드**
-  - `pnpm preview`: **빌드 프리뷰**
-  - `pnpm lint`, `pnpm format`: **코드 검사/포맷**
-
-- **개발 팁**
-  - **Corepack** 사용 시 `packageManager`에 지정된 pnpm 버전 **자동 적용**
-  - Node 버전 전환은 **nvm/volta 권장**
+  - `pnpm dev`: 개발용 앱 서버와 Mock API를 동시에 실행합니다.
+  - `pnpm dev:app`: 앱 개발 서버만 단독으로 실행합니다.
+  - `pnpm dev:mock`: Mock API 서버만 단독으로 실행합니다.
+  - `pnpm build`: 프로덕션용으로 프로젝트를 빌드합니다.
+  - `pnpm lint`: ESLint로 코드 스타일을 검사합니다.
+  - `pnpm format`: Prettier로 코드 스타일을 교정합니다.
